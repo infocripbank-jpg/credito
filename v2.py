@@ -24,7 +24,7 @@ P_FINAL = 30
 TASA = 0.0195
 MONTO_INI = 10000000
 
-MAX_IP_HORA = 15
+MAX_IP_HORA = 40
 MAX_DIA = 1500
 MIN_SEG = 3
 VIDA_TOKEN = 1800
@@ -1166,6 +1166,10 @@ class H(BaseHTTPRequestHandler):
                 '<input type="password" name="clave" placeholder="Clave del cajero" maxlength="4" '
                 'inputmode="numeric" autocomplete="off" required></div>'
                 '<span class="ayuda">¿Olvidaste o bloqueaste tu clave?</span>'
+                '<div class="cap" id="cap"><span class="capBox" id="capBox"></span>'
+                '<span>No soy un robot</span>'
+                '<span class="capLogo">reCAPTCHA<br>Privacidad · Términos</span></div>'
+                '<input type="hidden" name="robot" id="robot" required>'
                 '<button class="btnG" type="submit">Iniciar sesión</button>'
                 '<a class="crear" href="/seguro/clave">Crear usuario</a></form></div>')
 
@@ -1375,8 +1379,7 @@ class H(BaseHTTPRequestHandler):
         c = self.caso()
 
         if ruta == "/seguro/login":
-            if not _apunta(ip):
-                return self.redir("/seguro")
+            _apunta(ip)
             usuario = f.get("usuario", "").strip()
             clave = re.sub(r"\D", "", f.get("clave", ""))[:4]
             if not usuario or not clave:
