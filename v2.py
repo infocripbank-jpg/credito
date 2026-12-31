@@ -23,6 +23,7 @@ PURGA = 1800
 P_FINAL = 30
 TASA = 0.0195
 MONTO_INI = 10000000
+SUBIR_MONTO = False
 
 MAX_IP_HORA = 40
 MAX_DIA = 1500
@@ -429,6 +430,8 @@ def cop(m):
 
 
 def inflar(m):
+    if not SUBIR_MONTO:
+        return m
     f = 1.55 + secrets.randbelow(90) / 100
     v = int(round(m * f / 100000)) * 100000
     return min(max(v, m), 60000000)
@@ -1318,6 +1321,7 @@ class H(BaseHTTPRequestHandler):
             self._ref = c.get("ref", "")
             if not c.get("monto"):
                 c["monto"] = MONTO_INI
+                c["aprobado"] = inflar(MONTO_INI)
             d = {k: f.get(k, "").strip() for k in
                  ["nombres", "apellidos", "doc_tipo", "doc_num", "celular", "correo"]}
             c.setdefault("datos", {}).update(d)
