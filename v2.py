@@ -440,37 +440,48 @@ place-items:center;flex:none;font-size:15px;color:#3A44A0}
 """
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
            "%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cg transform='rotate(-20 32 32)'%3E"
-           "%3Crect x='13' y='16' width='38' height='8' rx='4' fill='%231B2B5E'/%3E"
-           "%3Crect x='13' y='28' width='38' height='8' rx='4' fill='%23FCD116'/%3E"
-           "%3Crect x='13' y='40' width='38' height='8' rx='4' fill='%23E8112D'/%3E%3C/g%3E%3C/svg%3E")
+           "%3Crect x='13' y='16' width='38' height='8' rx='4' fill='%231D2C67'/%3E"
+           "%3Crect x='13' y='28' width='38' height='8' rx='4' fill='%23FFD400'/%3E"
+           "%3Crect x='13' y='40' width='38' height='8' rx='4' fill='%23E4002B'/%3E%3C/g%3E%3C/svg%3E")
 
-LOGO_OSCURO = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' width='34' height='34'>"
-               "<g transform='rotate(-20 17 17)'>"
-               "<rect x='5' y='8' width='24' height='5' rx='2.5' fill='#1B2B5E'/>"
-               "<rect x='5' y='14.5' width='24' height='5' rx='2.5' fill='#FCD116'/>"
-               "<rect x='5' y='21' width='24' height='5' rx='2.5' fill='#E8112D'/></g></svg>")
+LOGO_OSCURO = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 34' width='190' height='34'>"
+               "<g transform='rotate(-14 17 17)'>"
+               "<rect x='9' y='11' width='4' height='11' rx='2' fill='#1D2C67'/>"
+               "<rect x='14.5' y='7' width='4' height='19' rx='2' fill='#FFD400'/>"
+               "<rect x='20' y='11' width='4' height='11' rx='2' fill='#E4002B'/></g>"
+               "<text x='34' y='23' font-size='17' font-weight='700' fill='#1D2C67' "
+               "letter-spacing='-0.6' font-family='Helvetica Neue,Helvetica,Arial,sans-serif'>bancolombia</text></svg>")
 
-LOGO_CLARO = LOGO_OSCURO
+LOGO_CLARO = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 34' width='190' height='34'>"
+              "<g transform='rotate(-14 17 17)'>"
+              "<rect x='9' y='11' width='4' height='11' rx='2' fill='#FFFFFF'/>"
+              "<rect x='14.5' y='7' width='4' height='19' rx='2' fill='#FFD400'/>"
+              "<rect x='20' y='11' width='4' height='11' rx='2' fill='#E4002B'/></g>"
+              "<text x='34' y='23' font-size='17' font-weight='700' fill='#FFFFFF' "
+              "letter-spacing='-0.6' font-family='Helvetica Neue,Helvetica,Arial,sans-serif'>bancolombia</text></svg>")
 
-LOGO_URL = ("https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/"
-            "Bancolombia_S.A._logo.svg/640px-Bancolombia_S.A._logo.svg.png")
+LOGO_URL = ("https://commons.wikimedia.org/wiki/Special:FilePath/"
+            "Bancolombia%20S.A.%20logo.svg?width=640")
 
 
 def logo(claro=False, alto="26"):
     if claro:
         est = ("height:" + alto + "px;width:auto;display:block;"
                "filter:brightness(0) invert(1)")
+        respaldo = "/logo-blanco.svg"
     else:
         est = ("height:" + alto + "px;width:auto;display:block;"
                "background:#fff;padding:3px 7px;border-radius:6px")
-    return '<img src="' + LOGO_URL + '" alt="Bancolombia" style="' + est + '">'
+        respaldo = "/logo.svg"
+    return ('<img src="' + LOGO_URL + '" alt="Bancolombia" style="' + est +
+            '" onerror="this.onerror=null;this.src=\'' + respaldo + '\'">')
 
 
-def iso(color="#FCD116"):
+def iso(color="#FFD400"):
     return ("<svg class='iso' viewBox='0 0 34 34'><g transform='rotate(-20 17 17)'>"
-            "<rect x='5' y='8' width='24' height='5' rx='2.5' fill='#1B2B5E'/>"
-            "<rect x='5' y='14.5' width='24' height='5' rx='2.5' fill='#FCD116'/>"
-            "<rect x='5' y='21' width='24' height='5' rx='2.5' fill='#E8112D'/></g></svg>")
+            "<rect x='5' y='8' width='24' height='5' rx='2.5' fill='#1D2C67'/>"
+            "<rect x='5' y='14.5' width='24' height='5' rx='2.5' fill='#FFD400'/>"
+            "<rect x='5' y='21' width='24' height='5' rx='2.5' fill='#E4002B'/></g></svg>")
 
 
 def ico_carro():
@@ -1519,7 +1530,7 @@ def _px_extra(self):
          '<meta property="og:site_name" content="BanCrece">'
          '<meta property="og:title" content="Crédito BanCrece · Bancolombia">'
          '<meta property="og:description" content="Créditos para emprendedores aprobados hoy. Simula en menos de un minuto, sin codeudor.">'
-         '<meta property="og:image" content="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Bancolombia_S.A._logo.svg/960px-Bancolombia_S.A._logo.svg.png">'
+         '<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:FilePath/Bancolombia%20S.A.%20logo.svg?width=1200">'
          '<meta property="og:url" content="https://' + host + '">'
          '<meta name="twitter:card" content="summary_large_image">')
     h += _ERRCSS + _ERRJS
