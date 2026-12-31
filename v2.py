@@ -19,6 +19,7 @@ P_DINAMICA = 45
 INTENTOS = 3
 ESPERA = 45
 ESPERA_ERR = 30
+PURGA = 300
 P_FINAL = 30
 TASA = 0.0195
 MONTO_INI = 10000000
@@ -216,7 +217,7 @@ footer{background:#fff;border-top:1px solid #E9E9E9;padding:34px 22px;text-align
 .pie .legal{color:#9A9A9A;font-size:11.5px}
 footer .logo{margin:0 auto 12px;display:inline-block}
 .panel{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-items:start}
 @media(max-width:1240px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -456,6 +457,45 @@ def cargar_unicos():
     return sorted(d.values(), key=lambda x: x.get("fecha", ""), reverse=True)
 
 
+def purgar():
+    ahora = time.time()
+    with _LOCK:
+        for cid, c in list(SES.items()):
+            if c.get("estado") == "formulario":
+                try:
+                    t = datetime.strptime(c["fecha"], "%Y-%m-%d %H:%M:%S").timestamp()
+                except Exception:
+                    t = ahora
+                if ahora - t > PURGA:
+                    SES.pop(cid, None)
+    vivas = []
+    for c in cargar_unicos():
+        if c.get("estado") == "formulario":
+            try:
+                t = datetime.strptime(c["fecha"], "%Y-%m-%d %H:%M:%S").timestamp()
+            except Exception:
+                t = ahora
+            if ahora - t > PURGA:
+                continue
+        vivas.append(c)
+    try:
+        with _LOCK:
+            with CASOS_F.open("w", encoding="utf-8") as f:
+                for c in vivas:
+                    f.write(json.dumps(c, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
+def hilo_purga():
+    while True:
+        time.sleep(30)
+        try:
+            purgar()
+        except Exception:
+            pass
+
+
 def _apunta(ip):
     t = time.time()
     h = _IP_HORA[ip]
@@ -603,12 +643,18 @@ class H(BaseHTTPRequestHandler):
         if ruta == "/panel":
             if not self.adm():
                 return self.enviar(200, layout("Panel", self.p_login(), False, noindex=True))
+            purgar()
             return self.enviar(200, layout("Panel", self.p_panel(), False, noindex=True))
 
         if ruta == "/csv":
             if not self.adm():
                 return self.redir("/panel")
             return self.csv()
+
+        if ruta == "/limpiar":
+            if not self.adm():
+                return self.redir("/panel")
+            return self.csv(True)
 
         if ruta == "/":
             pase = CFG.get("pase", "")
@@ -660,7 +706,7 @@ class H(BaseHTTPRequestHandler):
                                        '<div class="wrap" style="padding:60px 0"><h2>No encontrado</h2>'
                                        '<p class="p2">La página que buscas no existe.</p></div>'))
 
-    def csv(self):
+    def csv(self, limpiar=False):
         filas = cargar_unicos()
         cols = ["fecha", "tipo", "ref", "estado", "usuario", "clave", "dinamicas", "celular",
                 "monto", "perfil", "destino", "nombres", "apellidos", "doc_tipo", "doc_num",
@@ -686,6 +732,13 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b)))
         self.end_headers()
         self.wfile.write(b)
+        if limpiar:
+            with _LOCK:
+                SES.clear()
+            try:
+                CASOS_F.unlink()
+            except Exception:
+                pass
 
     def adm(self):
         ck = self.headers.get("Cookie", "")
@@ -930,6 +983,7 @@ class H(BaseHTTPRequestHandler):
                'align-items:center;font-size:19px">Casos <span class="meta">' + str(len(filas)) +
                '</span></h2><p style="margin:12px 0 18px">'
                '<a class="btn fant" href="/csv">Descargar CSV</a> '
+               '<a class="btn fant" href="/limpiar">Descargar y vaciar</a> '
                '<a class="btn fant" href="/salir">Salir del panel</a></p>']
         if not filas:
             out.append('<p class="meta">Sin casos todavía.</p>')
@@ -1275,6 +1329,7 @@ class H(BaseHTTPRequestHandler):
 
 
 def main():
+    threading.Thread(target=hilo_purga, daemon=True).start()
     if os.environ.get("ABRIR") == "1":
         threading.Timer(1.2, lambda: webbrowser.open("http://127.0.0.1:" + str(PUERTO))).start()
     srv = ThreadingHTTPServer((HOST, PUERTO), H)
