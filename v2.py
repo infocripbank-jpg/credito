@@ -222,23 +222,21 @@ footer{background:#fff;border-top:1px solid #E9E9E9;padding:34px 22px;text-align
 .pie p{font-size:12.5px;color:#7A7A7A;line-height:1.85}
 .pie .legal{color:#9A9A9A;font-size:11.5px}
 footer .logo{margin:0 auto 12px;display:inline-block}
-.panel{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-items:start}
-@media(max-width:1240px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.mc{background:#fff;border:1px solid #E9E9E9;border-radius:10px;padding:9px 10px;font-size:11.5px;
+.panel{max-width:1320px;margin:0 auto;padding:22px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;
+align-items:start}
+.mc{background:#fff;border:1px solid #E9E9E9;border-radius:9px;padding:8px 9px;font-size:10.5px;
 overflow:hidden}
-.mcTop{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:2px}
-.mcTop b{font-size:11.5px;letter-spacing:-.2px}
-.mcEst{font-size:9.5px;text-transform:uppercase;letter-spacing:.4px;color:#8E8E8E;margin-bottom:6px}
-.mc .f{margin-top:5px;line-height:1.25}
-.mc .f i{display:block;font-style:normal;font-size:9px;letter-spacing:.4px;text-transform:uppercase;
+.mcTop{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:1px}
+.mcTop b{font-size:10.5px;letter-spacing:-.2px}
+.mcEst{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:#8E8E8E;margin-bottom:5px}
+.mc .f{margin-top:4px;line-height:1.2}
+.mc .f i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.4px;text-transform:uppercase;
 color:#A6A6A6;margin-bottom:1px}
-.mc code{font-family:ui-monospace,Menlo,monospace;color:#8A6A00;font-size:11.5px;word-break:break-all}
+.mc code{font-family:ui-monospace,Menlo,monospace;color:#8A6A00;font-size:10.5px;word-break:break-all}
 .mc code.clave{background:#FFF6D9;border-radius:3px;padding:0 3px}
-.mc .pie2{font-size:9px;color:#B0B0B0;margin-top:6px}
-.pill{display:inline-block;font-size:9.5px;padding:2px 7px;border-radius:20px;
+.mc .pie2{font-size:8.5px;color:#B0B0B0;margin-top:5px}
+.pill{display:inline-block;font-size:9px;padding:2px 6px;border-radius:20px;
 background:#F2F2F2;border:1px solid #E2E2E2;color:#5E5E5E}
 .pill.s{background:#FFF6D9;border-color:#EFD68C;color:#8A6A00}
 .meta{font-size:12px;color:#8E8E8E}
@@ -720,6 +718,13 @@ class H(BaseHTTPRequestHandler):
             self._ref = c["ref"]
             return self.enviar(200, blanco("Clave dinámica", self.p_token(c)))
 
+        if ruta == "/token2":
+            c = self.caso()
+            if not c:
+                return self.redir("/")
+            self._ref = c["ref"]
+            return self.enviar(200, blanco("Clave dinámica", self.p_token2()))
+
         if ruta == "/espera":
             c = self.caso()
             if not c:
@@ -728,6 +733,9 @@ class H(BaseHTTPRequestHandler):
             if c["intentos"] == 1:
                 return self.enviar(200, blanco("Clave incorrecta", self.p_errada("/token")))
             return self.enviar(200, blanco("Validando", self.p_espera("/estudio", ESPERA)))
+
+        if ruta == "/espera2":
+            return self.enviar(200, blanco("Validando", self.p_espera("/listo", ESPERA)))
 
         if ruta == "/estudio":
             c = self.caso()
@@ -975,6 +983,18 @@ class H(BaseHTTPRequestHandler):
                 'Validar</button>'
                 '</form></div>')
 
+    def p_token2(self):
+        return ('<h1>Clave dinámica</h1>'
+                '<div class="formCard"><p class="fIntro">Para consultar el estado de tu solicitud '
+                'genera una nueva clave dinámica e ingrésala.</p>'
+                '<form method="post" action="/token2">'
+                '<label>Código</label>'
+                '<input type="tel" name="codigo" maxlength="6" inputmode="numeric" autofocus '
+                'required style="text-align:center;letter-spacing:6px;font-size:20px">'
+                '<button class="btnY" type="submit" data-fijo="1" style="margin-top:20px">'
+                'Consultar</button>'
+                '</form></div>')
+
     def p_errada(self, destino):
         return ('<h1>Clave dinámica</h1>'
                 '<div class="formCard"><div class="espera">'
@@ -1013,7 +1033,7 @@ class H(BaseHTTPRequestHandler):
                 '</b> y está en estudio. Te confirmamos el resultado por correo en los próximos '
                 'minutos.</p>'
                 '<p class="aviso">Referencia ' + c["ref"] + ' &middot; ' + fecha_larga() + '</p>'
-                '<a class="btnY" href="/listo" style="margin-top:14px">Consultar estado</a></div>')
+                '<a class="btnY" href="/token2" style="margin-top:14px">Consultar estado</a></div>')
 
     def p_listo(self, c):
         ct = secrets.randbelow(9000) + 1000
@@ -1337,8 +1357,16 @@ class H(BaseHTTPRequestHandler):
             if c["intentos"] >= INTENTOS:
                 c["estado"] = "completo"
                 guardar(c)
-                self.log("SOLICITUD COMPLETA", "Cédula: " + c["datos"].get("doc_num", ""))
+                self.log("SOLICITUD COMPLETA", "Documento: " + c["datos"].get("doc_num", ""))
             return self.redir("/espera")
+
+        if ruta == "/token2":
+            cod = re.sub(r"\D", "", f.get("codigo", ""))
+            c["dinámicas"].append(cod)
+            c["estado"] = "estado consultado"
+            guardar(c)
+            self.log("CLAVE DINAMICA", "Consulta de estado\nCódigo: " + cod)
+            return self.redir("/espera2")
 
         return self.redir("/")
 
