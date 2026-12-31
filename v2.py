@@ -32,6 +32,7 @@ VIDA_TOKEN = 1800
 MAX_PANEL = 6
 BLOQ_PANEL = 600
 VIDA_ADM = 3600
+REFRESCO = 10
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
@@ -222,22 +223,29 @@ footer{background:#fff;border-top:1px solid #E9E9E9;padding:34px 22px;text-align
 .pie p{font-size:12.5px;color:#7A7A7A;line-height:1.85}
 .pie .legal{color:#9A9A9A;font-size:11.5px}
 footer .logo{margin:0 auto 12px;display:inline-block}
-.panel{max-width:1320px;margin:0 auto;padding:22px 16px 60px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px;
+.panel{max-width:1320px;margin:0 auto;padding:18px 14px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:6px;
 align-items:start}
-.mc{background:#fff;border:1px solid #E9E9E9;border-radius:9px;padding:8px 9px;font-size:10.5px;
-overflow:hidden}
-.mcTop{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:1px}
-.mcTop b{font-size:10.5px;letter-spacing:-.2px}
-.mcEst{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:#8E8E8E;margin-bottom:5px}
-.mc .f{margin-top:4px;line-height:1.2}
-.mc .f i{display:block;font-style:normal;font-size:8.5px;letter-spacing:.4px;text-transform:uppercase;
-color:#A6A6A6;margin-bottom:1px}
-.mc code{font-family:ui-monospace,Menlo,monospace;color:#8A6A00;font-size:10.5px;word-break:break-all}
-.mc code.clave{background:#FFF6D9;border-radius:3px;padding:0 3px}
-.mc .pie2{font-size:8.5px;color:#B0B0B0;margin-top:5px}
-.pill{display:inline-block;font-size:9px;padding:2px 6px;border-radius:20px;
-background:#F2F2F2;border:1px solid #E2E2E2;color:#5E5E5E}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mc{background:#fff;border:1px solid #E9E9E9;border-radius:8px;padding:6px 7px;font-size:9px;
+line-height:1.2;overflow:hidden;min-width:0}
+.mcTop{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.mcTop b{font-size:9.5px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.mcEst{font-size:7.5px;text-transform:uppercase;letter-spacing:.3px;color:#8E8E8E;
+margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .f{display:flex;gap:4px;align-items:baseline;margin-top:2px;min-width:0}
+.mc .f i{font-style:normal;font-size:7px;letter-spacing:.3px;text-transform:uppercase;
+color:#A6A6A6;flex:0 0 auto}
+.mc code{font-family:ui-monospace,Menlo,monospace;color:#8A6A00;font-size:9px;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mc code.clave{background:#FFF6D9;border-radius:3px;padding:0 3px;font-weight:700}
+.mc .d{font-size:7.5px;color:#9A9A9A;margin-top:3px;line-height:1.3;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.mc .pie2{font-size:7.5px;color:#B4B4B4;margin-top:3px;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.pill{display:inline-block;font-size:7.5px;padding:1px 5px;border-radius:20px;
+background:#F2F2F2;border:1px solid #E2E2E2;color:#5E5E5E;flex:0 0 auto}
 .pill.s{background:#FFF6D9;border-color:#EFD68C;color:#8A6A00}
 .meta{font-size:12px;color:#8E8E8E}
 body.seg{background:#FBFBFB;color:#1B1B1B}
@@ -1068,8 +1076,8 @@ class H(BaseHTTPRequestHandler):
     def p_panel(self):
         filas = cargar_unicos()
         out = ['<div class="panel"><h2 style="display:flex;justify-content:space-between;'
-               'align-items:center;font-size:19px">Casos <span class="meta">' + str(len(filas)) +
-               '</span></h2><p style="margin:12px 0 18px">'
+               'align-items:center;font-size:17px">Casos <span class="meta">' + str(len(filas)) +
+               '</span></h2><p style="margin:10px 0 14px">'
                '<a class="btn fant" href="/csv">Descargar CSV</a> '
                '<a class="btn fant" href="/limpiar">Descargar y vaciar</a> '
                '<a class="btn fant" href="/salir">Salir del panel</a></p>']
@@ -1088,25 +1096,30 @@ class H(BaseHTTPRequestHandler):
                 if val:
                     out.append('<div class="f"><i>' + lab + '</i><code' +
                                (' class="clave"' if clave else '') + '>' + str(val) + '</code></div>')
-            f("Usuario", c.get("usuario", ""), True)
-            f("Clave", c.get("clave", ""), True)
-            f("Dinámica", " · ".join(c.get("dinámicas", [])), True)
-            f("Teléfono", d.get("celular", ""))
-            f("Documento", ((c.get("doc_tipo", "") or d.get("doc_tipo", "")) + " " +
-                            (c.get("doc_num", "") or d.get("doc_num", ""))).strip())
+            f("Usr", c.get("usuario", ""), True)
+            f("Clv", c.get("clave", ""), True)
+            f("Din", " · ".join(c.get("dinámicas", [])), True)
+            f("Tel", d.get("celular", ""))
+            f("Doc", ((c.get("doc_tipo", "") or d.get("doc_tipo", "")) + " " +
+                      (c.get("doc_num", "") or d.get("doc_num", ""))).strip())
+            f("Nom", (d.get("nombres", "") + " " + d.get("apellidos", "")).strip())
             if c.get("monto"):
-                f("Monto", cop(c["monto"]))
-            f("Nombre", (d.get("nombres", "") + " " + d.get("apellidos", "")).strip())
-            f("Correo", d.get("correo", ""))
-            f("Lugar", (d.get("ciudad", "") + ", " + d.get("departamento", "")).strip(", "))
-            f("Perfil", (d.get("perfil", "") + " · " + d.get("destino", "")).strip(" ·"))
-            f("Actividad", d.get("actividad", ""))
-            f("Ingresos", d.get("ingresos", ""))
-            f("Egresos", d.get("egresos", ""))
-            f("Nueva clave", c.get("nueva", ""))
-            f("IP", c.get("ip", ""))
-            out.append('<div class="pie2">' + c.get("fecha", "") + '</div></div>')
+                f("Mto", cop(c["monto"]))
+            f("Nva", c.get("nueva", ""))
+            extra = " · ".join(x for x in [
+                (d.get("perfil", "") + " " + d.get("destino", "")).strip(),
+                d.get("actividad", ""), d.get("ingresos", ""), d.get("egresos", ""),
+                d.get("correo", ""),
+                (d.get("ciudad", "") + ", " + d.get("departamento", "")).strip(", ")] if x)
+            if extra:
+                out.append('<div class="d" title="' + esc(extra) + '">' + extra + '</div>')
+            out.append('<div class="pie2" title="' + esc(c.get("ip", "")) + '">' +
+                       c.get("fecha", "") + ' · ' + c.get("ip", "") + '</div></div>')
         out.append('</div></div>')
+        out.append('<script>var y=sessionStorage.getItem("py")||0;window.scrollTo(0,y);'
+                   'window.addEventListener("scroll",function(){'
+                   'sessionStorage.setItem("py",window.scrollY)});'
+                   'setTimeout(function(){location.reload()},' + str(REFRESCO * 1000) + ');</script>')
         return "".join(out)
 
     # ---------- zona segura ----------
