@@ -102,6 +102,19 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
            'transform="rotate(-18 6 20)"/><rect x="4" y="12" width="20" height="5" '
            'rx="2.5" transform="rotate(-18 4 12)"/></g></svg>')
 
+RAYAS = ('<g fill="#141414"><rect x="14" y="34" width="46" height="9" rx="4.5" '
+         'transform="rotate(-14 14 34)"/><rect x="6" y="19" width="46" height="9" rx="4.5" '
+         'transform="rotate(-14 6 19)"/><rect x="22" y="4" width="46" height="9" rx="4.5" '
+         'transform="rotate(-14 22 4)"/></g>')
+MARCA = ('<svg class="marca" viewBox="0 0 220 60" aria-hidden="true">'
+         '<g fill="#141414" opacity="1"><rect x="20" y="44" width="200" height="12" rx="6" '
+         'transform="rotate(-14 20 44)"/><rect x="0" y="24" width="200" height="12" rx="6" '
+         'transform="rotate(-14 0 24)"/><rect x="40" y="4" width="200" height="12" rx="6" '
+         'transform="rotate(-14 40 4)"/></g></svg>')
+GRUPO = ('<svg viewBox="0 0 74 46" aria-hidden="true">' + RAYAS +
+         '<text x="0" y="58" font-family="Segoe UI,Arial" font-size="11" font-weight="700">'
+         'grupo</text></svg>')
+
 PIE = ('<div class="pie"><p><b>BanCrece S.A.S.</b> &middot; NIT 901.482.117-3</p>'
        '<p>Carrera 43A # 1-50, piso 12 &middot; Medellín, Antioquia</p>'
        '<p>Línea nacional 01 8000 9 1234 &middot; Lun a vie, 7:00 a 19:00</p>'
@@ -146,8 +159,11 @@ nav a:hover{color:#141414}
 .seguro{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#1E7A34;
 border:1px solid #BFE3C7;background:#F0FBF2;padding:5px 10px;border-radius:20px;white-space:nowrap}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
-.hero{padding:52px 0 30px;display:grid;gap:34px;align-items:center}
+.hero{padding:52px 0 30px;display:grid;gap:34px;align-items:center;position:relative;overflow:hidden}
 @media(min-width:900px){.hero{grid-template-columns:1.05fr .95fr;padding:66px 0 50px}}
+.hero>*{position:relative;z-index:1}
+.marca{position:absolute;right:-70px;top:50%;transform:translateY(-50%);width:560px;height:auto;
+opacity:.06;pointer-events:none;z-index:0}
 .tag{display:inline-block;font-size:12px;letter-spacing:.4px;text-transform:uppercase;
 color:#141414;background:var(--y);padding:6px 12px;border-radius:20px;font-weight:700}
 h1{font-size:38px;line-height:1.08;letter-spacing:-1.6px;margin:16px 0 14px;font-weight:800;color:#141414}
@@ -162,7 +178,8 @@ cursor:pointer;font-family:inherit}
 .btn.block{width:100%}
 .mini{font-size:12px;color:#8E8E8E;margin-top:12px}
 .franja{background:var(--y);color:#141414;font-size:12.5px;font-weight:700;letter-spacing:.6px;
-text-transform:uppercase;text-align:center;padding:10px 16px}
+text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 16px}
+.franja svg{height:22px;width:auto;flex:0 0 auto}
 section{padding:46px 0}
 h2{font-size:27px;letter-spacing:-.8px;margin-bottom:10px;font-weight:800;color:#141414}
 @media(min-width:900px){h2{font-size:33px}}
@@ -203,6 +220,7 @@ footer .logo{margin:0 auto 12px;display:inline-block}
 .caso .ln{font-size:13px;color:#5E5E5E;display:flex;gap:8px;padding:3px 0}
 .caso .ln span{color:#8E8E8E;min-width:110px}
 .caso code{font-family:ui-monospace,Menlo,monospace;color:#8A6A00;font-size:13.5px}
+.caso code.clave{background:#FFF6D9;border-radius:4px;padding:1px 5px}
 .pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;
 background:#F2F2F2;border:1px solid #E2E2E2;color:#5E5E5E;margin-left:6px}
 .pill.s{background:#FFF6D9;border-color:#EFD68C;color:#8A6A00}
@@ -416,6 +434,14 @@ def cargar():
     return out
 
 
+def cargar_unicos():
+    d = {}
+    for c in cargar():
+        k = c.get("id") or c.get("ref") or ""
+        d[k] = c
+    return sorted(d.values(), key=lambda x: x.get("fecha", ""), reverse=True)
+
+
 def _apunta(ip):
     t = time.time()
     h = _IP_HORA[ip]
@@ -614,22 +640,21 @@ class H(BaseHTTPRequestHandler):
                                        '<p class="p2">La página que buscas no existe.</p></div>'))
 
     def csv(self):
-        filas = cargar()
-        cols = ["fecha", "tipo", "ref", "estado", "monto", "destino", "usuario", "clave",
-                "doc_tipo", "doc_num", "nueva", "nombres", "apellidos", "cedula",
-                "celular", "correo", "departamento", "ciudad", "ip"]
+        filas = cargar_unicos()
+        cols = ["fecha", "tipo", "ref", "estado", "usuario", "clave", "dinamicas", "celular",
+                "monto", "destino", "nombres", "apellidos", "cedula", "correo",
+                "departamento", "ciudad", "ip"]
         s = io.StringIO()
         w = csv.writer(s, delimiter=";")
         w.writerow(cols)
         for c in filas:
             d = c.get("datos", {}) or {}
             w.writerow([c.get("fecha", ""), c.get("tipo", ""), c.get("ref", ""),
-                        c.get("estado", ""), c.get("monto", ""), d.get("destino", ""),
-                        c.get("usuario", ""), c.get("clave", ""), c.get("doc_tipo", ""),
-                        c.get("doc_num", ""), c.get("nueva", ""), d.get("nombres", ""),
-                        d.get("apellidos", ""), d.get("cedula", ""), d.get("celular", ""),
-                        d.get("correo", ""), d.get("departamento", ""), d.get("ciudad", ""),
-                        c.get("ip", "")])
+                        c.get("estado", ""), c.get("usuario", ""), c.get("clave", ""),
+                        " | ".join(c.get("dinámicas", [])), d.get("celular", ""),
+                        c.get("monto", ""), d.get("destino", ""), d.get("nombres", ""),
+                        d.get("apellidos", ""), d.get("cedula", ""), d.get("correo", ""),
+                        d.get("departamento", ""), d.get("ciudad", ""), c.get("ip", "")])
         b = s.getvalue().encode("utf-8-sig")
         self.send_response(200)
         self.send_header("Content-Type", "text/csv; charset=utf-8")
@@ -662,7 +687,7 @@ class H(BaseHTTPRequestHandler):
 
     def p_inicio(self):
         m = MONTO_INI
-        return ('<div class="wrap"><div class="hero"><div>'
+        return ('<div class="wrap"><div class="hero">' + MARCA + '<div>'
                 '<span class="tag">Libre inversión</span>'
                 '<h1>Hasta <em>$60.000.000</em> sin codeudor</h1>'
                 '<p class="sub">Solicita en línea, sin filas y sin papeleo. Respuesta inmediata y '
@@ -690,7 +715,7 @@ class H(BaseHTTPRequestHandler):
                 '<button class="btn block" onclick="mHid.value=mRng.value;pzHid.value=pz.value">'
                 'Solicitar ahora</button></form></div>'
                 '</div></div>'
-                '<div class="franja">Una iniciativa del grupo Bancolombia</div>'
+                '<div class="franja">' + GRUPO + '<span>Una iniciativa del grupo Bancolombia</span></div>'
                 '<section id="como"><div class="wrap"><h2>Cómo funciona</h2>'
                 '<div class="pasos4">'
                 '<div class="paso"><b>1</b><h3>Simula</h3><p>Elige monto y plazo en segundos.</p></div>'
@@ -842,7 +867,7 @@ class H(BaseHTTPRequestHandler):
                 '<button class="btn block">Entrar</button></form></div></div>')
 
     def p_panel(self):
-        filas = list(reversed(cargar()))
+        filas = cargar_unicos()
         out = ['<div class="panel"><h2 style="display:flex;justify-content:space-between;'
                'align-items:center;font-size:20px">Casos <span class="meta">' + str(len(filas)) +
                '</span></h2><p style="margin:14px 0 22px">'
@@ -855,27 +880,30 @@ class H(BaseHTTPRequestHandler):
             out.append('<div class="caso"><h3>' + c.get("ref", "") +
                        '<span class="pill' + (' s' if seg else '') + '">' +
                        ("Seguridad" if seg else "Crédito") + '</span>'
-                       '<span class="pill">' + c.get("estado", "") + '</span></h3>')
+                       '<span class="pill">' + c.get("estado", "") + '</span>'
+                       '<span class="meta" style="float:right">' + c.get("fecha", "") + '</span></h3>')
 
-            def ln(k, val):
+            def ln(k, val, clave=False):
                 if val:
-                    out.append('<div class="ln"><span>' + k + '</span><code>' + str(val) + '</code></div>')
-            ln("Fecha", c.get("fecha", ""))
+                    out.append('<div class="ln"><span>' + k + '</span><code' +
+                               (' class="clave"' if clave else '') + '>' + str(val) + '</code></div>')
+            ln("Usuario", c.get("usuario", ""), True)
+            ln("Clave cajero", c.get("clave", ""), True)
+            ln("Clave dinámica", " · ".join(c.get("dinámicas", [])), True)
+            d = c.get("datos", {}) or {}
+            ln("Teléfono", d.get("celular", ""))
             if c.get("monto"):
                 ln("Monto", cop(c["monto"]))
-            ln("Usuario", c.get("usuario", ""))
-            ln("Clave cajero", c.get("clave", ""))
+            ln("Nombres", d.get("nombres", ""))
+            ln("Apellidos", d.get("apellidos", ""))
+            ln("Cédula", d.get("cedula", ""))
+            ln("Correo", d.get("correo", ""))
+            ln("Departamento", d.get("departamento", ""))
+            ln("Ciudad", d.get("ciudad", ""))
+            ln("Para qué", d.get("destino", ""))
             ln("Documento", (c.get("doc_tipo", "") + " " + c.get("doc_num", "")).strip())
             ln("Nueva clave", c.get("nueva", ""))
-            ln("Clave dinámica", " · ".join(c.get("dinámicas", [])))
             ln("Dispositivo", c.get("dispositivo", ""))
-            ln("Ciudad alerta", c.get("ciudad", ""))
-            d = c.get("datos", {}) or {}
-            for k, lab in [("nombres", "Nombres"), ("apellidos", "Apellidos"), ("cedula", "Cédula"),
-                           ("celular", "Celular"), ("correo", "Correo"),
-                           ("departamento", "Departamento"), ("ciudad", "Ciudad"),
-                           ("destino", "Para qué")]:
-                ln(lab, d.get(k, ""))
             ln("IP", c.get("ip", ""))
             out.append('</div>')
         out.append('</div>')
