@@ -282,15 +282,15 @@ background:#F2F2F2;border:1px solid #E2E2E2;color:#5E5E5E;flex:0 0 auto}
 .pill.s{background:#FFF6D9;border-color:#EFD68C;color:#8A6A00}
 .meta{font-size:12px;color:#8E8E8E}
 body.seg{background:#FBFBFB;color:#1B1B1B}
-.fibras{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+.fibras{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
 .segTop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
 gap:10px;padding:34px 20px 6px}
 .segTop .sitio{display:inline-flex;align-items:center;gap:6px;font-size:11px;
 letter-spacing:.6px;color:#8A8A8A;text-transform:uppercase}
-.segMain{position:relative;z-index:1;width:100%;max-width:470px;margin:0 auto;padding:20px 18px 56px}
+.segMain{position:relative;z-index:1;width:100%;max-width:520px;margin:0 auto;padding:20px 18px 56px}
 .segMain h1{font-size:26px;font-weight:300;letter-spacing:-.4px;color:#4C4C4C;text-align:center;
 margin:6px 0 22px;background:none}
-.segCard{background:#fff;border-radius:8px;padding:28px 24px;box-shadow:0 3px 20px rgba(0,0,0,.09)}
+.segCard{background:#fff;border-radius:8px;padding:34px 30px;box-shadow:0 3px 20px rgba(0,0,0,.09)}
 .segCard h2{font-size:19px;font-weight:700;text-align:center;margin-bottom:10px;letter-spacing:-.2px}
 .segCard .intro{font-size:14px;color:#5E5E5E;text-align:center;line-height:1.55;margin-bottom:22px}
 .campo2{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:2px 0 8px}
@@ -463,16 +463,14 @@ def layout(titulo, cuerpo, cabecera=True, nav=False, noindex=False, og=False):
 
 FIBRAS = ('<svg class="fibras" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" '
           'aria-hidden="true">'
-          '<path d="M-120 820 C 250 760 400 500 280 280 C 180 90 380 -40 700 -110" fill="none" '
-          'stroke="#FFD400" stroke-width="38" stroke-linecap="round"/>'
-          '<path d="M-160 900 C 210 840 360 580 240 360 C 140 170 340 40 660 -30" fill="none" '
-          'stroke="#FF7A00" stroke-width="38" stroke-linecap="round"/>'
-          '<path d="M1520 -120 C 1200 0 1090 220 1190 400 C 1280 560 1180 700 900 810" fill="none" '
-          'stroke="#FFD400" stroke-width="38" stroke-linecap="round"/>'
-          '<path d="M1580 -60 C 1260 60 1150 280 1250 460 C 1340 620 1240 760 960 870" fill="none" '
-          'stroke="#6E2B8E" stroke-width="38" stroke-linecap="round"/>'
-          '<path d="M1500 130 C 1220 210 1140 390 1230 550" fill="none" stroke="#FF7A00" '
-          'stroke-width="32" stroke-linecap="round"/></svg>')
+          '<path d="M-160 330 C 40 320 130 230 165 60" fill="none" stroke="#FFD400" '
+          'stroke-width="26" stroke-linecap="round"/>'
+          '<path d="M-160 450 C 90 470 230 600 300 820" fill="none" stroke="#FF7A00" '
+          'stroke-width="26" stroke-linecap="round"/>'
+          '<path d="M1620 140 C 1420 250 1350 380 1385 560 C 1410 700 1330 830 1180 920" '
+          'fill="none" stroke="#6E2B8E" stroke-width="26" stroke-linecap="round"/>'
+          '<path d="M1660 60 C 1470 170 1400 300 1435 480" fill="none" stroke="#FFD400" '
+          'stroke-width="20" stroke-linecap="round"/></svg>')
 
 
 def blanco(titulo, cuerpo, fibras=False, latido=False):
@@ -1710,13 +1708,9 @@ def main():
     threading.Thread(target=hilo_purga, daemon=True).start()
     if os.environ.get("ABRIR") == "1":
         threading.Timer(1.2, lambda: webbrowser.open("http://127.0.0.1:" + str(PUERTO))).start()
-    srv = ThreadingHTTPServer((HOST, PUERTO), srv_escribir())
+    srv = ThreadingHTTPServer((HOST, PUERTO), H)
     print("http://127.0.0.1:" + str(PUERTO))
     srv.serve_forever()
-
-
-def srv_escribir():
-    return H
 
 
 if __name__ == "__main__":
